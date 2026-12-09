@@ -70,7 +70,7 @@
     state={screen:'exercise',motionOn,settingsOpen:false,mode,series,index:0,seriesItems:shuffleItems(SERIES[mode][series]),positions:[],selected:null,attempts:0,helpUsed:false,solvedFirst:0,message:'',showHint:false,completed:false,focusPos:null,audioOn};
     resetItem();render();speak(taskInstruction());
   }
-  function resetItem(){if(isAuthorPilot()){const same=state.pilotCurrentId===item().id;state.pilotCurrentId=item().id;if(!same){state.pilotAttemptedError=false;state.pilotUsedHelp=false;}}state.positions=state.mode==='order'?Array(item().tiles.length).fill(null):[];state.selected=null;state.choiceOrder=Array.isArray(item().choices)?shuffleItems(item().choices):null;state.attempts=0;state.helpUsed=false;state.message='';state.showHint=false;state.completed=false;state.answerRevealed=false;state.focusPos=null;}
+  function resetItem(){if(isAuthorPilot()){const same=state.pilotCurrentId===item().id;state.pilotCurrentId=item().id;if(!same){state.pilotAttemptedError=false;state.pilotUsedHelp=false;}}state.positions=state.mode==='order'?Array(item().tiles.length).fill(null):[];state.selected=null;state.choiceOrder=Array.isArray(item().choices)?shuffleItems(item().choices):null;state.attempts=0;state.helpUsed=false;state.message='';state.showHint=false;state.completed=false;state.answerRevealed=false;state.focusPos=null;state.wrongChoice=undefined;}
   function chooseTile(id){if(state.screen!=='exercise'||state.completed)return;let empty=state.positions.findIndex(x=>x===null);if(empty<0)return;placeTile(id,empty);const t=item().tiles.find(t=>t.id===id);if(t)speak(t.text);}
   function placeTile(id,at,from=null){
     if(state.screen!=='exercise'||state.completed||state.mode!=='order'||at<0||at>=state.positions.length)return;
@@ -85,7 +85,7 @@
   }
   function unplace(idx){if(state.screen!=='exercise'||state.completed)return;stopAudio();state.positions[idx]=null;state.message='';state.focusPos=null;render();}
   function chooseEnding(value){if(state.screen!=='exercise'||state.completed)return;stopAudio();state.selected=value;state.message='';render();}
-  function toggleHint(){if(state.completed)return;state.showHint=!state.showHint;if(state.showHint){state.helpUsed=true;if(isAuthorPilot()){state.pilotUsedHelp=true;state.message='';}}render();if(state.showHint)speak(hintText(item()));}
+  function toggleHint(){if(state.completed)return;state.showHint=!state.showHint;if(state.showHint){state.helpUsed=true;state.message='';state.focusPos=null;if(isAuthorPilot()){state.pilotUsedHelp=true;state.message='';}}render();if(state.showHint)speak(hintText(item()));}
   // The instruction shown on screen is the exact text that gets spoken.
   // One short context and one concrete action; grammar rules are available via Hint.
   function taskInstruction(){
@@ -129,6 +129,19 @@
     }else if(state.answerRevealed)speak(correctSentence());
     else celebrateAndRead();
   }
+  // Review 2026-12-09 (mockup B): say what the child chose and why it does not
+  // fit, built only from existing item fields. Needs didactic review.
+  function timeFeedback(q,chosen){
+    return q.when==='Nu'
+      ?'Je koos '+chosen+'. Dat is gisteren. Het gebeurt nu.'
+      :'Je koos '+chosen+'. Dat is nu. Het gebeurde gisteren.';
+  }
+  function endingFeedback(q,chosen){
+    const label=chosen===''?'geen einde':'-'+chosen;
+    const fits=chosen===''?'ik':chosen==='t'?'één persoon':'meer mensen';
+    const who=q.count==='many'?q.subject+': dat zijn meer mensen.':q.count==='i'?'Het gaat over ik.':q.subject+' is één persoon.';
+    return 'Je koos '+label+'. Dat past bij '+fits+'. '+who;
+  }
   function check(){
     if(state.screen!=='exercise'||state.completed||!currentComplete())return;
     const q=item();
@@ -139,15 +152,11 @@
     state.attempts++;
     if(isAuthorPilot())state.pilotAttemptedError=true;
     if(state.mode==='morph'){
+      const chosen=state.selected;
+      state.wrongChoice=chosen;
       state.selected=null;
-      if(q.kind==='tense'||q.kind==='strong')state.message=state.attempts>=2?'Kies '+q.ending+'.':q.when==='Nu'?'Dit gebeurt nu. Welk woord past?':'Dit gebeurde gisteren. Welk woord past?';
-      else {
-      state.message=state.attempts>=2
-        ?'Tik op '+(q.ending===''?'geen einde':'-'+q.ending)+'.'
-        :q.count==='many'?'Kijk naar '+q.subject+'. Dat zijn meer mensen.'
-        :q.count==='i'?'Kijk naar ik. Welk einde past?'
-        :'Kijk naar '+q.subject+'. Eén persoon.';
-      }
+      if(q.kind==='tense'||q.kind==='strong')state.message=state.attempts>=2?'Kies '+q.ending+'.':timeFeedback(q,chosen);
+      else state.message=state.attempts>=2?'Tik op '+(q.ending===''?'geen einde':'-'+q.ending)+'.':endingFeedback(q,chosen);
     }else{
       if(q.kind==='conditional'||q.kind==='because'){
         const best=q.solutions.reduce((winner,sol)=>!winner||sol.filter((id,i)=>state.positions[i]!==id).length < winner.filter((id,i)=>state.positions[i]!==id).length?sol:winner,null);
@@ -317,7 +326,7 @@
     const pct=Math.round(done/total*100);
     return `<div class="exercise-bar"><button class="round-tool back" data-action="home" aria-label="Naar het startscherm" title="Naar start">${uiIcon('home',38)}</button><div class="progress-wrap"><div class="progress-track" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Zinnen afgerond"><span class="progress-fill" style="width:${pct}%"></span><span class="zbv2-steps" aria-hidden="true">${Array.from({length:total},(_,i)=>`<i class="${i<done?'is-done':i===done?'is-current':''}"></i>`).join('')}</span></div><span class="counter">Zin ${Math.min(total,done+1)} van ${total}</span></div><div class="bar-actions">${isRewardPreview()?`<div class="star-pill reward-preview-total reward-vault" role="status" aria-label="${state.previewShownCoins} munten in de schatkist"><span class="reward-vault-chest" aria-hidden="true"><span class="reward-vault-lid"></span><span class="reward-vault-slot"></span><span class="reward-vault-front">★</span></span><span class="reward-vault-number">${isWorld()?state.previewShownCoins+'/5':state.previewShownCoins}</span></div>`:`<div class="star-pill" title="Een ster voor een zin die meteen goed is, zonder hint" aria-label="${stars} sterren verdiend zonder hint of herkansing"><span aria-hidden="true" class="star-symbol">★</span><span>${stars}</span></div>`}<button class="round-tool settings-button" data-action="settings" aria-label="Instellingen" aria-expanded="${state.settingsOpen}" title="Instellingen">${uiIcon('settings',35)}</button></div>${state.settingsOpen?settingsPanel():''}</div>`;
   }
-  function settingsPanel(){return `<div class="settings-panel" role="group" aria-label="Instellingen"><div class="settings-heading">Instellingen <button data-action="settings" class="close-settings" aria-label="Sluit instellingen">×</button></div><button class="setting-row" data-action="sound" aria-pressed="${state.audioOn}"><span>Geluid</span><strong>${state.audioOn?'Aan':'Uit'}</strong></button><button class="setting-row" data-action="motion" aria-pressed="${state.motionOn}"><span>Beweging</span><strong>${state.motionOn?'Aan':'Uit'}</strong></button><button class="setting-row" data-action="role-colors" aria-pressed="${preferences.roleColorsOn!==false}"><span>Kleuren bij zinsdelen</span><strong>${preferences.roleColorsOn===false?'Uit':'Aan'}</strong></button><p>★ Een ster krijg je als de zin meteen goed is, zonder hint.</p></div>`;}
+  function settingsPanel(){return `<div class="settings-panel" role="group" aria-label="Instellingen"><div class="settings-heading">Instellingen <button data-action="settings" class="close-settings" aria-label="Sluit instellingen">×</button></div><button class="setting-row" data-action="sound" aria-pressed="${state.audioOn}"><span>Geluid</span><strong>${state.audioOn?'Aan':'Uit'}</strong></button><button class="setting-row" data-action="motion" aria-pressed="${state.motionOn}"><span>Beweging</span><strong>${state.motionOn?'Aan':'Uit'}</strong></button><button class="setting-row" data-action="role-colors" aria-pressed="${preferences.roleColorsOn!==false}"><span>Kleuren bij zinsdelen</span><strong>${preferences.roleColorsOn===false?'Uit':'Aan'}</strong></button><p>★ Na elke ronde van vijf zinnen krijg je een ster.</p></div>`;}
   function toolbar(){return `<button class="hero-listen round-tool" data-action="speak-task" ${state.audioOn?'':'disabled'} aria-label="Lees de opdracht voor" title="Luister naar de opdracht">${uiIcon('audio',43)}</button>`;}
   const SCENE_LABELS={
     o1:'Sam is buiten met een bal.',o2:'De hond is vandaag buiten.',
@@ -429,12 +438,12 @@
   }
   function tenseBody(q){
     const selected=state.selected;
-    return `<div class="zbv2-sentence-card"><div class="stem-line"><div class="wordbox" data-grammar="subject">${esc(q.subject)}</div><div class="wordbox stem ${selected===null?'':'chosen'}" data-grammar="verb" data-ending-slot="true">${selected===null?'?':esc(selected)}</div><div class="wordbox" data-grammar="other">${esc(q.tail)}</div></div>${builtSentenceListenButton()}<div class="feedback-space">${localFeedback()}</div></div>${state.completed?'':`<div class="zbv2-choices"><div class="choice-row">${(state.choiceOrder||q.choices).map(v=>`<button class="ending ${selected===v?'selected':''}" data-action="ending" data-draggable="ending" data-ending="${esc(v)}" aria-pressed="${selected===v}">${esc(v)}</button>`).join('')}</div></div>`}`;
+    return `<div class="zbv2-sentence-card"><div class="stem-line">${q.when==='Nu'||q.when==='Gisteren'?`<span class="time-chip" aria-label="Tijd: ${q.when.toLowerCase()}">${q.when.toLowerCase()}</span>`:''}<div class="wordbox" data-grammar="subject">${esc(q.subject)}</div><div class="wordbox stem ${selected===null?'':'chosen'}" data-grammar="verb" data-ending-slot="true">${selected===null?'?':esc(selected)}</div><div class="wordbox" data-grammar="other">${esc(q.tail)}</div></div>${builtSentenceListenButton()}<div class="feedback-space">${localFeedback()}</div></div>${state.completed?'':`<div class="zbv2-choices"><div class="choice-row">${(state.choiceOrder||q.choices).map(v=>`<button class="ending ${selected===v?'selected':''} ${state.wrongChoice===v&&selected!==v?'was-wrong':''}" data-action="ending" data-draggable="ending" data-ending="${esc(v)}" aria-pressed="${selected===v}">${esc(v)}</button>`).join('')}</div></div>`}`;
   }
   function morphBody(q){
     if(q.kind==='tense'||q.kind==='strong')return tenseBody(q);
     const endings=[{v:'',label:'geen einde'},{v:'t',label:'-t'},{v:'en',label:'-en'}];
-    return `<div class="zbv2-sentence-card"><div class="stem-line"><div class="wordbox" data-grammar="subject">${esc(q.subject)}</div><div class="wordbox stem" data-grammar="verb">${esc(q.stem)}</div><div class="wordbox suffix ${state.selected===null?'':'chosen'}" data-grammar="verb" data-ending-slot="true">${state.selected===null?'?':(state.selected===''?'—':esc(state.selected))}</div><div class="wordbox" data-grammar="other">${esc(q.tail)}</div></div>${builtSentenceListenButton()}<div class="feedback-space">${localFeedback()}</div></div>${state.completed?'':`<div class="zbv2-choices"><div class="choice-row">${endings.map(e=>`<button class="ending ${state.selected===e.v?'selected':''}" data-action="ending" data-draggable="ending" data-ending="${e.v}" aria-pressed="${state.selected===e.v}">${esc(e.label)}</button>`).join('')}</div></div>`}`;
+    return `<div class="zbv2-sentence-card"><div class="stem-line"><div class="wordbox" data-grammar="subject">${esc(q.subject)}</div><div class="wordbox stem" data-grammar="verb">${esc(q.stem)}</div><div class="wordbox suffix ${state.selected===null?'':'chosen'}" data-grammar="verb" data-ending-slot="true">${state.selected===null?'?':(state.selected===''?'—':esc(state.selected))}</div><div class="wordbox" data-grammar="other">${esc(q.tail)}</div></div>${builtSentenceListenButton()}<div class="feedback-space">${localFeedback()}</div></div>${state.completed?'':`<div class="zbv2-choices"><div class="choice-row">${endings.map(e=>`<button class="ending ${state.selected===e.v?'selected':''} ${state.wrongChoice===e.v&&state.selected!==e.v?'was-wrong':''}" data-action="ending" data-draggable="ending" data-ending="${e.v}" aria-pressed="${state.selected===e.v}">${esc(e.label)}</button>`).join('')}</div></div>`}`;
   }
 
   // A positional hint is allowed only when every valid solution agrees.

@@ -372,6 +372,8 @@ body.in-exercise .choice-row .ending{
   box-shadow:none;
   outline:none;
 }
+body.in-exercise .choice-row .ending.was-wrong{color:var(--zb-ink-muted);text-decoration:line-through;text-decoration-thickness:2px;background:var(--zb-surface-sunken)}
+body.in-exercise .time-chip{align-self:center;padding:6px 14px;border-radius:var(--zb-radius-pill);background:var(--zb-role-time-soft);color:var(--zb-role-time);font-size:var(--zb-font-size-ui);font-weight:800}
 body.in-exercise .choice-row .ending.selected{
   border-color:var(--zb-brand);
   background:var(--zb-brand-soft);
