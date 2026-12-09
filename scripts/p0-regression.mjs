@@ -204,8 +204,12 @@ for(let level=1;level<=4;level++){
   context.o4Data.level=level;
   const picked=picker.selectWorldItems('sport');
   assert.equal(picked.length,5);
-  assert.ok(picked.every(q=>picker.worldExerciseBand(q)===level),
-    'Level '+level+' must select its actual grammar construct when available');
+  // Review 2026-12-09: a round keeps one sentence-building task (at most one
+  // level away) so it cannot be finished with choice tasks alone.
+  assert.ok(picked.filter(q=>picker.worldExerciseBand(q)===level).length>=4,
+    'Level '+level+' must select mainly its actual grammar construct when available');
+  assert.ok(picked.some(q=>q.kind==='order'||q.kind==='inversion'),
+    'Level '+level+' round must contain sentence building');
 }
 // The five real kennismaking results suggest only a starting practice preference.
 const placementStart=html.indexOf('  function placementRecommendation(results){');

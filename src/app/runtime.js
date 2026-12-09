@@ -549,7 +549,26 @@
           (prior.has(q.id)?20:0)+sameScene*45+sameFamily*25+
           (recentArts.has(q.art)?6:0)+Math.random()*9;
       };
-      const ranked=choices.map(q=>({q,value:score(q)})).sort((a,b)=>a.value-b.value);
+      // Review 2026-12-09: a round must not be solvable with "always pick the
+      // present form". Keep now/yesterday balanced and keep sentence building in
+      // every round whenever the approved world pool allows it.
+      const timed=x=>x.kind==='tense'||x.kind==='strong';
+      const building=x=>Array.isArray(x.tiles)||['order','inversion','vtt','because','conditional'].includes(x.kind);
+      const roundBalance=q=>{
+        let penalty=0;
+        if(timed(q)&&(q.when==='Nu'||q.when==='Gisteren')){
+          const same=chosen.filter(x=>timed(x)&&x.when===q.when).length;
+          const other=chosen.filter(x=>timed(x)&&x.when!==q.when).length;
+          if(same>other)penalty+=200*(same-other);
+          // Two balanced time items per round; a third only when it restores balance.
+          if(chosen.filter(timed).length>=2&&same>=other)penalty+=220;
+        }
+        // One sentence-building task per round, at most one construct level away.
+        const nearBuilding=pool.some(x=>building(x)&&Math.abs(worldExerciseBand(x)-target)<=1);
+        if(!building(q)&&chosen.length>=4&&!chosen.some(building)&&nearBuilding)penalty+=400;
+        return penalty;
+      };
+      const ranked=choices.map(q=>({q,value:score(q)+roundBalance(q)})).sort((a,b)=>a.value-b.value);
       chosen.push(ranked[0].q);
     }
     return chosen;
