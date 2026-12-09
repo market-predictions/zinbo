@@ -211,6 +211,23 @@ for(let level=1;level<=4;level++){
   assert.ok(picked.some(q=>q.kind==='order'||q.kind==='inversion'),
     'Level '+level+' round must contain sentence building');
 }
+// Review 2026-12-09: a level-1 round may not be solvable with "always now".
+{
+  const timedPool=[
+    ...Array.from({length:8},(_,i)=>({id:'nu-'+i,art:'a'+i,family:'n'+i,kind:'tense',stage:0,when:'Nu'})),
+    ...Array.from({length:3},(_,i)=>({id:'gis-'+i,art:'b'+i,family:'g'+i,kind:'tense',stage:0,when:'Gisteren'})),
+    ...Array.from({length:3},(_,i)=>({id:'zin-'+i,art:'c'+i,family:'z'+i,kind:'order',stage:0}))
+  ];
+  const original=context.worldItems;
+  context.worldItems=()=>timedPool;context.o4Data.level=1;
+  for(let run=0;run<30;run++){
+    const round=picker.selectWorldItems('sport');
+    const nu=round.filter(q=>q.when==='Nu').length,gis=round.filter(q=>q.when==='Gisteren').length;
+    assert.ok(Math.abs(nu-gis)<=1,'Round must balance now/yesterday: '+nu+'/'+gis);
+    assert.ok(round.some(q=>q.kind==='order'),'Round must contain sentence building');
+  }
+  context.worldItems=original;
+}
 // The five real kennismaking results suggest only a starting practice preference.
 const placementStart=html.indexOf('  function placementRecommendation(results){');
 const placementEnd=html.indexOf('  function startPlacement(){',placementStart);

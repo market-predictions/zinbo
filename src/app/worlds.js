@@ -422,7 +422,7 @@
     if(state.showHint)return `<div class="feedback hint inline-note" role="status"><span class="feedback-icon" aria-hidden="true">◈</span><div class="feedback-text"><span>${esc(hintText(item()))}</span></div></div>`;
     return '<div class="feedback-quiet" aria-hidden="true"></div>';
   }
-  function grammarRole(role){return ['subject','verb','object','place','time'].includes(role)?role:'other';}
+  function grammarRole(role){if(role==='participle'||role==='verb-tail')return 'verb';return ['subject','verb','object','place','time'].includes(role)?role:'other';}
   function orderBody(q){
     const used=new Set(state.positions.filter(x=>x!==null));
     const slots=state.positions.map((id,i)=>{
@@ -462,7 +462,7 @@
     if(q.kind==='conditional')
       return 'Begint de zin met als? Dan komt in het tweede stukje het werkwoord vóór het onderwerp. Je kunt ook met het andere stukje beginnen.';
     if(q.kind==='vtt')
-      return 'Kies het hulpwerkwoord bij het onderwerp. Het voltooid deelwoord staat achteraan.';
+      return 'Er zijn twee werkwoorden. Heb, heeft, is of zijn past bij wie het doet. Het andere werkwoord staat achteraan.';
     if(q.kind==='tense'||q.kind==='strong')
       return q.when==='Nu'?'Nu: het gebeurt op dit moment.':'Gisteren: het gebeurde al. Luister naar de twee woorden.';
     if(Array.isArray(q.solutions)&&Array.isArray(q.tiles)){

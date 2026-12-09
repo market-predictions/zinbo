@@ -86,7 +86,7 @@ try {
         if(entry.kind==='conditional')
           assert.ok(entry.hint.includes('als'),'Conditional item must cover both valid clause orders: '+entry.id);
         if(entry.kind==='vtt')
-          assert.ok(entry.hint.includes('voltooid deelwoord'),'VTT needs participle guidance: '+entry.id);
+          assert.ok(entry.hint.includes('twee werkwoorden')&&entry.hint.includes('achteraan')&&!/voltooid deelwoord|hulpwerkwoord/.test(entry.hint),'VTT needs jargon-free participle guidance: '+entry.id);
       }
       assert.equal(hints.filter(x=>x.kind==='because').length,12);
       assert.equal(hints.filter(x=>x.kind==='conditional').length,2);
