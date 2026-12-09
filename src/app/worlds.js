@@ -44,22 +44,21 @@
       </header>
       <section class="op1-hero zbv4-hero" aria-label="Welkom bij Zinbo">
         <div class="zbv4-hero-copy"><h1>Hoi!</h1><p>${preferences.lastWorld&&last?'Je oefende in '+esc(last.name)+'.':'Kies een wereld die je leuk vindt.'}</p>
-        <button class="op1-start zbv4-continue" ${last?'data-action="world-open" data-world="'+last.id+'"':'data-action="routes"'}>${opIcon('play',24)} <strong>Verder oefenen</strong></button></div>
+        <button class="op1-start zbv4-continue" ${last?'data-action="world-open" data-world="'+last.id+'"':'data-action="routes"'}>${opIcon('play',24)} <strong>${preferences.lastWorld?'Verder oefenen':'Begin met oefenen'}</strong></button></div>
         <div class="zbv4-hero-art"><img src="${SCENE_ART['bike-to-school.webp']}" alt="Een jongen fietst naar school." draggable="false"></div>
       </section>
       <section class="op1-worlds zbv4-worlds" aria-label="Kies een wereld"><h2>Kies een wereld</h2><div class="op1-cards">${WORLD_INFO.map(w=>worldCard(w,last?.id)).join('')}</div></section>
-      <details class="op1-progress zbv4-parent-info" id="op1-progress"><summary>Voor ouders en begeleiders</summary><div class="zbv4-parent-content"><h2>Jouw voortgang</h2><div class="op1-progress-grid">
+      <details class="op1-progress zbv4-parent-info" id="op1-progress"><summary>Voor ouders en begeleiders</summary><div class="zbv4-parent-content"><h2>Voortgang op dit apparaat</h2><p class="zbv4-parent-note">Deze cijfers tellen wat er geoefend is. Ze zeggen niets over taalbeheersing.</p><div class="op1-progress-grid">
         <article class="op1-stat"><span class="op1-stat-icon">${opIcon('message-circle',32)}</span><span class="op1-stat-text"><strong>${evidence.unique}</strong><small>verschillende oefeningen</small></span><div class="op1-stat-meter" role="progressbar" aria-label="Verschillende oefeningen geprobeerd" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${discoveryRate}" title="${evidence.unique} van ${approvedTotal} verschillende oefeningen geprobeerd"><span class="op1-stat-deco"><i style="width:${discoveryRate}%"></i></span><small>${discoveryRate}%</small></div></article>
         <article class="op1-stat"><span class="op1-stat-icon good">${opIcon('circle-check',32)}</span><span class="op1-stat-text"><strong>${evidence.independent}</strong><small>zelfstandig goed</small></span><div class="op1-stat-meter" role="progressbar" aria-label="Zinnen zelfstandig goed gemaakt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${successRate}" title="${evidence.independent} van ${evidence.count} antwoorden zonder hulp correct"><span class="op1-stat-deco green"><i style="width:${successRate}%"></i></span><small>${successRate}%</small></div></article>
         <article class="op1-stat"><span class="op1-stat-icon accent">${opIcon('chart-column',32)}</span><span class="op1-stat-text"><strong>${evidence.words}</strong><small>werkwoorden geoefend</small></span><div class="op1-stat-meter" role="progressbar" aria-label="Verschillende werkwoorden geoefend" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${verbsRate}" title="${evidence.words} van ${totalVerbs} herkenbare werkwoordfamilies geoefend"><span class="op1-stat-deco orange"><i style="width:${verbsRate}%"></i></span><small>${verbsRate}%</small></div></article>
       </div>
       <div class="op1-progress-action-row">
         <div class="op1-progress-next"><span class="op1-stat-icon">${opIcon('target',28)}</span><span><strong>Volgende stap</strong><small>${last?esc(last.name):'Kies een nieuwe uitdaging'}</small></span></div>
-        <button class="op1-start" ${last?`data-action="world-open" data-world="${last.id}"`:'data-action="routes"'}>${opIcon('play',27)} <strong>Verder oefenen</strong></button>
-        <button class="op1-change-challenge" data-action="challenge-home">Andere uitdaging</button>
+        <button class="op1-change-challenge" data-action="world-group">${opIcon('graduation-cap',20)} Oefenniveau</button>
       </div>
+      <div class="op1-other"><h3>Gerichte oefenroutes</h3><p class="zbv4-parent-note">Voor begeleiders: losse reeksen buiten de werelden.</p><div class="op1-other-buttons"><button data-action="routes">${opIcon('book-open',20)} Basisoefeningen</button><button data-action="challenge-home">${opIcon('target',20)} Nieuwe uitdaging</button><button data-action="start-placement">${opIcon('play',20)} Kennismaking</button></div></div>
     </div></details>
-      <details class="op1-other"><summary>Andere oefenroutes</summary><div class="op1-other-buttons"><button data-action="routes">${opIcon('book-open',20)} Basisoefeningen</button><button data-action="challenge-home">${opIcon('target',20)} Nieuwe uitdaging</button><button data-action="start-placement">${opIcon('play',20)} Kennismaking</button></div></details>
       ${parentPanelOpen?parentPanel():''}${profileDialogOpen?profileDialog():''}</div>`;
   }
   function goHome(){profileMenuOpen=false;stopAudio();state.screen='home';state.mode=null;state.lessonSkill=null;state.worldId=null;render();}
@@ -70,7 +69,7 @@
     state={screen:'exercise',motionOn,settingsOpen:false,mode,series,index:0,seriesItems:shuffleItems(SERIES[mode][series]),positions:[],selected:null,attempts:0,helpUsed:false,solvedFirst:0,message:'',showHint:false,completed:false,focusPos:null,audioOn};
     resetItem();render();speak(taskInstruction());
   }
-  function resetItem(){if(isAuthorPilot()){const same=state.pilotCurrentId===item().id;state.pilotCurrentId=item().id;if(!same){state.pilotAttemptedError=false;state.pilotUsedHelp=false;}}state.positions=state.mode==='order'?Array(item().tiles.length).fill(null):[];state.selected=null;state.choiceOrder=Array.isArray(item().choices)?shuffleItems(item().choices):null;state.attempts=0;state.helpUsed=false;state.message='';state.showHint=false;state.completed=false;state.answerRevealed=false;state.focusPos=null;}
+  function resetItem(){if(isAuthorPilot()){const same=state.pilotCurrentId===item().id;state.pilotCurrentId=item().id;if(!same){state.pilotAttemptedError=false;state.pilotUsedHelp=false;}}state.positions=state.mode==='order'?Array(item().tiles.length).fill(null):[];state.selected=null;state.choiceOrder=Array.isArray(item().choices)?shuffleItems(item().choices):null;state.attempts=0;state.helpUsed=false;state.message='';state.showHint=false;state.completed=false;state.answerRevealed=false;state.focusPos=null;state.wrongChoice=undefined;}
   function chooseTile(id){if(state.screen!=='exercise'||state.completed)return;let empty=state.positions.findIndex(x=>x===null);if(empty<0)return;placeTile(id,empty);const t=item().tiles.find(t=>t.id===id);if(t)speak(t.text);}
   function placeTile(id,at,from=null){
     if(state.screen!=='exercise'||state.completed||state.mode!=='order'||at<0||at>=state.positions.length)return;
@@ -85,7 +84,7 @@
   }
   function unplace(idx){if(state.screen!=='exercise'||state.completed)return;stopAudio();state.positions[idx]=null;state.message='';state.focusPos=null;render();}
   function chooseEnding(value){if(state.screen!=='exercise'||state.completed)return;stopAudio();state.selected=value;state.message='';render();}
-  function toggleHint(){if(state.completed)return;state.showHint=!state.showHint;if(state.showHint){state.helpUsed=true;if(isAuthorPilot()){state.pilotUsedHelp=true;state.message='';}}render();if(state.showHint)speak(hintText(item()));}
+  function toggleHint(){if(state.completed)return;state.showHint=!state.showHint;if(state.showHint){state.helpUsed=true;state.message='';state.focusPos=null;if(isAuthorPilot()){state.pilotUsedHelp=true;state.message='';}}render();if(state.showHint)speak(hintText(item()));}
   // The instruction shown on screen is the exact text that gets spoken.
   // One short context and one concrete action; grammar rules are available via Hint.
   function taskInstruction(){
@@ -129,6 +128,19 @@
     }else if(state.answerRevealed)speak(correctSentence());
     else celebrateAndRead();
   }
+  // Review 2026-12-09 (mockup B): say what the child chose and why it does not
+  // fit, built only from existing item fields. Needs didactic review.
+  function timeFeedback(q,chosen){
+    return q.when==='Nu'
+      ?'Je koos '+chosen+'. Dat is gisteren. Het gebeurt nu.'
+      :'Je koos '+chosen+'. Dat is nu. Het gebeurde gisteren.';
+  }
+  function endingFeedback(q,chosen){
+    const label=chosen===''?'geen einde':'-'+chosen;
+    const fits=chosen===''?'ik':chosen==='t'?'één persoon':'meer mensen';
+    const who=q.count==='many'?q.subject+': dat zijn meer mensen.':q.count==='i'?'Het gaat over ik.':q.subject+' is één persoon.';
+    return 'Je koos '+label+'. Dat past bij '+fits+'. '+who;
+  }
   function check(){
     if(state.screen!=='exercise'||state.completed||!currentComplete())return;
     const q=item();
@@ -139,15 +151,11 @@
     state.attempts++;
     if(isAuthorPilot())state.pilotAttemptedError=true;
     if(state.mode==='morph'){
+      const chosen=state.selected;
+      state.wrongChoice=chosen;
       state.selected=null;
-      if(q.kind==='tense'||q.kind==='strong')state.message=state.attempts>=2?'Kies '+q.ending+'.':q.when==='Nu'?'Dit gebeurt nu. Welk woord past?':'Dit gebeurde gisteren. Welk woord past?';
-      else {
-      state.message=state.attempts>=2
-        ?'Tik op '+(q.ending===''?'geen einde':'-'+q.ending)+'.'
-        :q.count==='many'?'Kijk naar '+q.subject+'. Dat zijn meer mensen.'
-        :q.count==='i'?'Kijk naar ik. Welk einde past?'
-        :'Kijk naar '+q.subject+'. Eén persoon.';
-      }
+      if(q.kind==='tense'||q.kind==='strong')state.message=state.attempts>=2?'Kies '+q.ending+'.':timeFeedback(q,chosen);
+      else state.message=state.attempts>=2?'Tik op '+(q.ending===''?'geen einde':'-'+q.ending)+'.':endingFeedback(q,chosen);
     }else{
       if(q.kind==='conditional'||q.kind==='because'){
         const best=q.solutions.reduce((winner,sol)=>!winner||sol.filter((id,i)=>state.positions[i]!==id).length < winner.filter((id,i)=>state.positions[i]!==id).length?sol:winner,null);
@@ -307,7 +315,8 @@
       home:'<path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
       settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 1 .34 1.87l-1 1.73a1.7 1.7 0 0 1-1.8.79l-1.67-.32a8 8 0 0 1-2.1 1.2l-.56 1.6h-2l-.55-1.6a8 8 0 0 1-2.1-1.2l-1.68.32a1.7 1.7 0 0 1-1.8-.79l-1-1.73A1.7 1.7 0 0 1 3.8 15l1.12-1.26a8 8 0 0 1 0-2.45L3.8 10a1.7 1.7 0 0 1-.33-1.87l1-1.73a1.7 1.7 0 0 1 1.8-.79l1.67.32a8 8 0 0 1 2.1-1.2l.55-1.6h2l.56 1.6a8 8 0 0 1 2.1 1.2l1.68-.32a1.7 1.7 0 0 1 1.8.79l1 1.73A1.7 1.7 0 0 1 19.4 10l-1.12 1.26a8 8 0 0 1 0 2.45Z"/>',
       bulb:'<path d="M9 18h6m-5 3h4"/><path d="M8 15c-2-1.4-3-3.4-3-5a7 7 0 1 1 14 0c0 1.6-1 3.6-3 5l-1 2H9l-1-2Z"/>',
-      check:'<path d="m4 12 5.5 5.5L20 7"/>'
+      check:'<path d="m4 12 5.5 5.5L20 7"/>',
+      'chevron-right':'<path d="m9 5 7 7-7 7"/>'
     };
     return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${strokes[name]||''}</svg>`;
   }
@@ -317,7 +326,7 @@
     const pct=Math.round(done/total*100);
     return `<div class="exercise-bar"><button class="round-tool back" data-action="home" aria-label="Naar het startscherm" title="Naar start">${uiIcon('home',38)}</button><div class="progress-wrap"><div class="progress-track" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Zinnen afgerond"><span class="progress-fill" style="width:${pct}%"></span><span class="zbv2-steps" aria-hidden="true">${Array.from({length:total},(_,i)=>`<i class="${i<done?'is-done':i===done?'is-current':''}"></i>`).join('')}</span></div><span class="counter">Zin ${Math.min(total,done+1)} van ${total}</span></div><div class="bar-actions">${isRewardPreview()?`<div class="star-pill reward-preview-total reward-vault" role="status" aria-label="${state.previewShownCoins} munten in de schatkist"><span class="reward-vault-chest" aria-hidden="true"><span class="reward-vault-lid"></span><span class="reward-vault-slot"></span><span class="reward-vault-front">★</span></span><span class="reward-vault-number">${isWorld()?state.previewShownCoins+'/5':state.previewShownCoins}</span></div>`:`<div class="star-pill" title="Een ster voor een zin die meteen goed is, zonder hint" aria-label="${stars} sterren verdiend zonder hint of herkansing"><span aria-hidden="true" class="star-symbol">★</span><span>${stars}</span></div>`}<button class="round-tool settings-button" data-action="settings" aria-label="Instellingen" aria-expanded="${state.settingsOpen}" title="Instellingen">${uiIcon('settings',35)}</button></div>${state.settingsOpen?settingsPanel():''}</div>`;
   }
-  function settingsPanel(){return `<div class="settings-panel" role="group" aria-label="Instellingen"><div class="settings-heading">Instellingen <button data-action="settings" class="close-settings" aria-label="Sluit instellingen">×</button></div><button class="setting-row" data-action="sound" aria-pressed="${state.audioOn}"><span>Geluid</span><strong>${state.audioOn?'Aan':'Uit'}</strong></button><button class="setting-row" data-action="motion" aria-pressed="${state.motionOn}"><span>Beweging</span><strong>${state.motionOn?'Aan':'Uit'}</strong></button><button class="setting-row" data-action="role-colors" aria-pressed="${preferences.roleColorsOn!==false}"><span>Kleuren bij zinsdelen</span><strong>${preferences.roleColorsOn===false?'Uit':'Aan'}</strong></button><p>★ Een ster krijg je als de zin meteen goed is, zonder hint.</p></div>`;}
+  function settingsPanel(){return `<div class="settings-panel" role="group" aria-label="Instellingen"><div class="settings-heading">Instellingen <button data-action="settings" class="close-settings" aria-label="Sluit instellingen">×</button></div><button class="setting-row" data-action="sound" aria-pressed="${state.audioOn}"><span>Geluid</span><strong>${state.audioOn?'Aan':'Uit'}</strong></button><button class="setting-row" data-action="motion" aria-pressed="${state.motionOn}"><span>Beweging</span><strong>${state.motionOn?'Aan':'Uit'}</strong></button><button class="setting-row" data-action="role-colors" aria-pressed="${preferences.roleColorsOn!==false}"><span>Kleuren bij zinsdelen</span><strong>${preferences.roleColorsOn===false?'Uit':'Aan'}</strong></button><p>★ Na elke ronde van vijf zinnen krijg je een ster.</p></div>`;}
   function toolbar(){return `<button class="hero-listen round-tool" data-action="speak-task" ${state.audioOn?'':'disabled'} aria-label="Lees de opdracht voor" title="Luister naar de opdracht">${uiIcon('audio',43)}</button>`;}
   const SCENE_LABELS={
     o1:'Sam is buiten met een bal.',o2:'De hond is vandaag buiten.',
@@ -414,7 +423,7 @@
     if(state.showHint)return `<div class="feedback hint inline-note" role="status"><span class="feedback-icon" aria-hidden="true">◈</span><div class="feedback-text"><span>${esc(hintText(item()))}</span></div></div>`;
     return '<div class="feedback-quiet" aria-hidden="true"></div>';
   }
-  function grammarRole(role){return ['subject','verb','object','place','time'].includes(role)?role:'other';}
+  function grammarRole(role){if(role==='participle'||role==='verb-tail')return 'verb';return ['subject','verb','object','place','time'].includes(role)?role:'other';}
   function orderBody(q){
     const used=new Set(state.positions.filter(x=>x!==null));
     const slots=state.positions.map((id,i)=>{
@@ -429,12 +438,12 @@
   }
   function tenseBody(q){
     const selected=state.selected;
-    return `<div class="zbv2-sentence-card"><div class="stem-line"><div class="wordbox">${esc(q.subject)}</div><div class="wordbox stem ${selected===null?'':'chosen'}" data-ending-slot="true">${selected===null?'?':esc(selected)}</div><div class="wordbox">${esc(q.tail)}</div></div>${builtSentenceListenButton()}<div class="feedback-space">${localFeedback()}</div></div>${state.completed?'':`<div class="zbv2-choices"><div class="choice-row">${(state.choiceOrder||q.choices).map(v=>`<button class="ending ${selected===v?'selected':''}" data-action="ending" data-draggable="ending" data-ending="${esc(v)}" aria-pressed="${selected===v}">${esc(v)}</button>`).join('')}</div></div>`}`;
+    return `<div class="zbv2-sentence-card"><div class="stem-line">${q.when==='Nu'||q.when==='Gisteren'?`<span class="time-chip" aria-label="Tijd: ${q.when.toLowerCase()}">${q.when.toLowerCase()}</span>`:''}<div class="wordbox" data-grammar="subject">${esc(q.subject)}</div><div class="wordbox stem ${selected===null?'':'chosen'}" data-grammar="verb" data-ending-slot="true">${selected===null?'?':esc(selected)}</div><div class="wordbox" data-grammar="other">${esc(q.tail)}</div></div>${builtSentenceListenButton()}<div class="feedback-space">${localFeedback()}</div></div>${state.completed?'':`<div class="zbv2-choices"><div class="choice-row">${(state.choiceOrder||q.choices).map(v=>`<button class="ending ${selected===v?'selected':''} ${state.wrongChoice===v&&selected!==v?'was-wrong':''}" data-action="ending" data-draggable="ending" data-ending="${esc(v)}" aria-pressed="${selected===v}">${esc(v)}</button>`).join('')}</div></div>`}`;
   }
   function morphBody(q){
     if(q.kind==='tense'||q.kind==='strong')return tenseBody(q);
     const endings=[{v:'',label:'geen einde'},{v:'t',label:'-t'},{v:'en',label:'-en'}];
-    return `<div class="zbv2-sentence-card"><div class="stem-line"><div class="wordbox">${esc(q.subject)}</div><div class="wordbox stem">${esc(q.stem)}</div><div class="wordbox suffix ${state.selected===null?'needs-attention':'chosen'}" data-ending-slot="true">${state.selected===null?'?':(state.selected===''?'—':esc(state.selected))}</div><div class="wordbox">${esc(q.tail)}</div></div>${builtSentenceListenButton()}<div class="feedback-space">${localFeedback()}</div></div>${state.completed?'':`<div class="zbv2-choices"><div class="choice-row">${endings.map(e=>`<button class="ending ${state.selected===e.v?'selected':''}" data-action="ending" data-draggable="ending" data-ending="${e.v}" aria-pressed="${state.selected===e.v}">${esc(e.label)}</button>`).join('')}</div></div>`}`;
+    return `<div class="zbv2-sentence-card"><div class="stem-line"><div class="wordbox" data-grammar="subject">${esc(q.subject)}</div><div class="wordbox stem" data-grammar="verb">${esc(q.stem)}</div><div class="wordbox suffix ${state.selected===null?'':'chosen'}" data-grammar="verb" data-ending-slot="true">${state.selected===null?'?':(state.selected===''?'—':esc(state.selected))}</div><div class="wordbox" data-grammar="other">${esc(q.tail)}</div></div>${builtSentenceListenButton()}<div class="feedback-space">${localFeedback()}</div></div>${state.completed?'':`<div class="zbv2-choices"><div class="choice-row">${endings.map(e=>`<button class="ending ${state.selected===e.v?'selected':''} ${state.wrongChoice===e.v&&state.selected!==e.v?'was-wrong':''}" data-action="ending" data-draggable="ending" data-ending="${e.v}" aria-pressed="${state.selected===e.v}">${esc(e.label)}</button>`).join('')}</div></div>`}`;
   }
 
   // A positional hint is allowed only when every valid solution agrees.
@@ -454,7 +463,7 @@
     if(q.kind==='conditional')
       return 'Begint de zin met als? Dan komt in het tweede stukje het werkwoord vóór het onderwerp. Je kunt ook met het andere stukje beginnen.';
     if(q.kind==='vtt')
-      return 'Kies het hulpwerkwoord bij het onderwerp. Het voltooid deelwoord staat achteraan.';
+      return 'Er zijn twee werkwoorden. Heb, heeft, is of zijn past bij wie het doet. Het andere werkwoord staat achteraan.';
     if(q.kind==='tense'||q.kind==='strong')
       return q.when==='Nu'?'Nu: het gebeurt op dit moment.':'Gisteren: het gebeurde al. Luister naar de twee woorden.';
     if(Array.isArray(q.solutions)&&Array.isArray(q.tiles)){

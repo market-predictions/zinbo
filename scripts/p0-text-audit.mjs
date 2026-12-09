@@ -12,6 +12,16 @@ const rules = [
     pattern: /Kijk naar Ik\./g,
   },
   {
+    id: 'R6-star',
+    why: 'Settings must not promise a star per first-time-right sentence (stars are per round)',
+    pattern: /Een ster krijg je als de zin meteen goed is/g,
+  },
+  {
+    id: 'R10-jargon',
+    why: 'Child-facing hints must not use the term voltooid deelwoord',
+    pattern: /Het voltooid deelwoord staat/g,
+  },
+  {
     id: 'P0-08b',
     why: 'Internal marketing label must not become accessible image text',
     pattern: /Premium illustratie bij /g,
