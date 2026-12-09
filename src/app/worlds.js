@@ -44,22 +44,21 @@
       </header>
       <section class="op1-hero zbv4-hero" aria-label="Welkom bij Zinbo">
         <div class="zbv4-hero-copy"><h1>Hoi!</h1><p>${preferences.lastWorld&&last?'Je oefende in '+esc(last.name)+'.':'Kies een wereld die je leuk vindt.'}</p>
-        <button class="op1-start zbv4-continue" ${last?'data-action="world-open" data-world="'+last.id+'"':'data-action="routes"'}>${opIcon('play',24)} <strong>Verder oefenen</strong></button></div>
+        <button class="op1-start zbv4-continue" ${last?'data-action="world-open" data-world="'+last.id+'"':'data-action="routes"'}>${opIcon('play',24)} <strong>${preferences.lastWorld?'Verder oefenen':'Begin met oefenen'}</strong></button></div>
         <div class="zbv4-hero-art"><img src="${SCENE_ART['bike-to-school.webp']}" alt="Een jongen fietst naar school." draggable="false"></div>
       </section>
       <section class="op1-worlds zbv4-worlds" aria-label="Kies een wereld"><h2>Kies een wereld</h2><div class="op1-cards">${WORLD_INFO.map(w=>worldCard(w,last?.id)).join('')}</div></section>
-      <details class="op1-progress zbv4-parent-info" id="op1-progress"><summary>Voor ouders en begeleiders</summary><div class="zbv4-parent-content"><h2>Jouw voortgang</h2><div class="op1-progress-grid">
+      <details class="op1-progress zbv4-parent-info" id="op1-progress"><summary>Voor ouders en begeleiders</summary><div class="zbv4-parent-content"><h2>Voortgang op dit apparaat</h2><p class="zbv4-parent-note">Deze cijfers tellen wat er geoefend is. Ze zeggen niets over taalbeheersing.</p><div class="op1-progress-grid">
         <article class="op1-stat"><span class="op1-stat-icon">${opIcon('message-circle',32)}</span><span class="op1-stat-text"><strong>${evidence.unique}</strong><small>verschillende oefeningen</small></span><div class="op1-stat-meter" role="progressbar" aria-label="Verschillende oefeningen geprobeerd" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${discoveryRate}" title="${evidence.unique} van ${approvedTotal} verschillende oefeningen geprobeerd"><span class="op1-stat-deco"><i style="width:${discoveryRate}%"></i></span><small>${discoveryRate}%</small></div></article>
         <article class="op1-stat"><span class="op1-stat-icon good">${opIcon('circle-check',32)}</span><span class="op1-stat-text"><strong>${evidence.independent}</strong><small>zelfstandig goed</small></span><div class="op1-stat-meter" role="progressbar" aria-label="Zinnen zelfstandig goed gemaakt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${successRate}" title="${evidence.independent} van ${evidence.count} antwoorden zonder hulp correct"><span class="op1-stat-deco green"><i style="width:${successRate}%"></i></span><small>${successRate}%</small></div></article>
         <article class="op1-stat"><span class="op1-stat-icon accent">${opIcon('chart-column',32)}</span><span class="op1-stat-text"><strong>${evidence.words}</strong><small>werkwoorden geoefend</small></span><div class="op1-stat-meter" role="progressbar" aria-label="Verschillende werkwoorden geoefend" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${verbsRate}" title="${evidence.words} van ${totalVerbs} herkenbare werkwoordfamilies geoefend"><span class="op1-stat-deco orange"><i style="width:${verbsRate}%"></i></span><small>${verbsRate}%</small></div></article>
       </div>
       <div class="op1-progress-action-row">
         <div class="op1-progress-next"><span class="op1-stat-icon">${opIcon('target',28)}</span><span><strong>Volgende stap</strong><small>${last?esc(last.name):'Kies een nieuwe uitdaging'}</small></span></div>
-        <button class="op1-start" ${last?`data-action="world-open" data-world="${last.id}"`:'data-action="routes"'}>${opIcon('play',27)} <strong>Verder oefenen</strong></button>
-        <button class="op1-change-challenge" data-action="challenge-home">Andere uitdaging</button>
+        <button class="op1-change-challenge" data-action="world-group">${opIcon('graduation-cap',20)} Oefenniveau</button>
       </div>
+      <div class="op1-other"><h3>Gerichte oefenroutes</h3><p class="zbv4-parent-note">Voor begeleiders: losse reeksen buiten de werelden.</p><div class="op1-other-buttons"><button data-action="routes">${opIcon('book-open',20)} Basisoefeningen</button><button data-action="challenge-home">${opIcon('target',20)} Nieuwe uitdaging</button><button data-action="start-placement">${opIcon('play',20)} Kennismaking</button></div></div>
     </div></details>
-      <details class="op1-other"><summary>Andere oefenroutes</summary><div class="op1-other-buttons"><button data-action="routes">${opIcon('book-open',20)} Basisoefeningen</button><button data-action="challenge-home">${opIcon('target',20)} Nieuwe uitdaging</button><button data-action="start-placement">${opIcon('play',20)} Kennismaking</button></div></details>
       ${parentPanelOpen?parentPanel():''}${profileDialogOpen?profileDialog():''}</div>`;
   }
   function goHome(){profileMenuOpen=false;stopAudio();state.screen='home';state.mode=null;state.lessonSkill=null;state.worldId=null;render();}

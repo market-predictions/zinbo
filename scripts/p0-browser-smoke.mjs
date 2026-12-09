@@ -464,7 +464,7 @@ try {
     const choicePage=await context.newPage();
     choicePage.on('pageerror',e=>errors.push(width+' choice-state: '+e.message));
     await choicePage.goto(url,{waitUntil:'load'});
-    await choicePage.locator('.op1-other summary').click();
+    await choicePage.locator('#op1-progress summary').click();
     await choicePage.locator('.op1-other [data-action="challenge-home"]').click();
     await choicePage.locator('[data-action="start-skill"][data-skill="past"]').click();
     const option=choicePage.locator('.choice-row .ending').first();
@@ -502,7 +502,7 @@ try {
     await slotPage.goto(url,{waitUntil:'load'});
     // Open the published learner route for sentence-building: unlike a
     // world-level preference, this guarantees draggable word tiles.
-    await slotPage.locator('.op1-other summary').click();
+    await slotPage.locator('#op1-progress summary').click();
     await slotPage.locator('.op1-other [data-action="routes"]').click();
     await slotPage.locator('[data-action="start-order"]').click();
     await slotPage.locator('[data-action="pick-series"]').first().click();
