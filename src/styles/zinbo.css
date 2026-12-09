@@ -1014,4 +1014,3 @@ body.no-motion.reward-preview-mode .reward-vault-received{animation:none}
 
 
 @media (prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{animation:none;transition:none;scroll-behavior:auto}}
-

@@ -315,7 +315,8 @@
       home:'<path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
       settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 1 .34 1.87l-1 1.73a1.7 1.7 0 0 1-1.8.79l-1.67-.32a8 8 0 0 1-2.1 1.2l-.56 1.6h-2l-.55-1.6a8 8 0 0 1-2.1-1.2l-1.68.32a1.7 1.7 0 0 1-1.8-.79l-1-1.73A1.7 1.7 0 0 1 3.8 15l1.12-1.26a8 8 0 0 1 0-2.45L3.8 10a1.7 1.7 0 0 1-.33-1.87l1-1.73a1.7 1.7 0 0 1 1.8-.79l1.67.32a8 8 0 0 1 2.1-1.2l.55-1.6h2l.56 1.6a8 8 0 0 1 2.1 1.2l1.68-.32a1.7 1.7 0 0 1 1.8.79l1 1.73A1.7 1.7 0 0 1 19.4 10l-1.12 1.26a8 8 0 0 1 0 2.45Z"/>',
       bulb:'<path d="M9 18h6m-5 3h4"/><path d="M8 15c-2-1.4-3-3.4-3-5a7 7 0 1 1 14 0c0 1.6-1 3.6-3 5l-1 2H9l-1-2Z"/>',
-      check:'<path d="m4 12 5.5 5.5L20 7"/>'
+      check:'<path d="m4 12 5.5 5.5L20 7"/>',
+      'chevron-right':'<path d="m9 5 7 7-7 7"/>'
     };
     return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${strokes[name]||''}</svg>`;
   }
